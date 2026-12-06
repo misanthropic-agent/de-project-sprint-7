@@ -21,7 +21,7 @@ DISTRIBUTED BY (channel_id);
 CREATE TABLE IF NOT EXISTS dds.d_campaigns (
     campaign_id   BIGINT PRIMARY KEY,
     campaign_name VARCHAR(64) NOT NULL,
-    channel_id    BIGINT NOT NULL REFERENCES dds.d_channels(channel_id),
+    channel_id    BIGINT NOT NULL,
     start_dt      TIMESTAMP NOT NULL,
     end_dt        TIMESTAMP,
     budget        NUMERIC(16,2) NOT NULL,
@@ -34,8 +34,8 @@ DISTRIBUTED BY (campaign_id)
 CREATE TABLE IF NOT EXISTS dds.f_orders (
     order_id     BIGINT NOT NULL,
     order_dt     TIMESTAMP NOT NULL,
-    customer_id  BIGINT NOT NULL REFERENCES dds.d_customers(customer_id),
-    campaign_id  BIGINT REFERENCES dds.d_campaigns(campaign_id),
+    customer_id  BIGINT NOT NULL ,
+    campaign_id  BIGINT NOT NULL,
     order_amount NUMERIC(16,2) NOT NULL,
     order_status VARCHAR(32) NOT NULL
 )
@@ -48,7 +48,7 @@ PARTITION BY RANGE (order_dt)(
 
 CREATE TABLE IF NOT EXISTS dds.f_order_items (
     order_item_id BIGINT PRIMARY KEY,
-    order_id      BIGINT NOT NULL REFERENCES dds.f_orders(order_id),
+    order_id      BIGINT NOT NULL,
     product_id    BIGINT NOT NULL,
     product_name  VARCHAR(64) NOT NULL,
     quantity      BIGINT NOT NULL,
