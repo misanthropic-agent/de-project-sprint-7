@@ -1,0 +1,5 @@
+channel_id,channel_name,channel_type
+1,Email,digital
+2,Social,digital
+3,TV,offline
+4,Search Ads,digital

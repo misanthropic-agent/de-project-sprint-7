@@ -1,0 +1,4 @@
+
+docker exec -it f2 /bin/bash
+source /usr/local/gpdb/greenplum_path.sh
+pgcli -p 5432 -d postgres -u gpadmin
