@@ -1,4 +1,6 @@
 
+TRUNCATE dds.d_customers, dds.d_channels, dds.d_campaigns, dds.f_orders, dds.f_order_items;
+
 INSERT INTO dds.d_customers (
     customer_id,
     customer_name,

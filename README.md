@@ -21,3 +21,17 @@
 Внутри `src` расположены две папки:
 - `/src/dags`;
 - `/src/sql`.
+
+### Порядок запуска скриптов
+
+1. `src/scripts/fakedata.py` — генерация фейковых данных в `src/fakedata/*.csv`:
+   `uv run src/scripts/fakedata.py`
+2. `src/scripts/schemas.sql` — создание схем
+3. `src/scripts/stg-ddl.sql` — создание таблиц слоя STG.
+4. `src/scripts/stg-read.sql` — очистка и загрузка CSV в STG.
+5. `src/scripts/dds-ddl.sql` — создание таблиц слоя DDS.
+6. `src/scripts/stg2dds.sql` — очистка и загрузка DDS из STG.
+7. `src/scripts/mart-ddl.sql` — создание витрины 
+8. `src/scripts/dds2mart.sql` — расчёт и загрузка витрины из DDS.
+9. `src/scripts/reports.sqlпш` — создание отчётных views поверх витрины.
+10. `src/scripts/checks.sql` — проверки качества данных 

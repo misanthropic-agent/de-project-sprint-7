@@ -47,11 +47,12 @@ PARTITION BY RANGE (order_dt)(
 );
 
 CREATE TABLE IF NOT EXISTS dds.f_order_items (
-    order_item_id BIGINT PRIMARY KEY,
+    order_item_id BIGINT NOT NULL,
     order_id      BIGINT NOT NULL,
     product_id    BIGINT NOT NULL,
     product_name  VARCHAR(64) NOT NULL,
     quantity      BIGINT NOT NULL,
-    price         NUMERIC(16,2) NOT NULL
+    price         NUMERIC(16,2) NOT NULL,
+    PRIMARY KEY (order_item_id, order_id)
 )
-DISTRIBUTED BY (order_item_id);
+DISTRIBUTED BY (order_id);

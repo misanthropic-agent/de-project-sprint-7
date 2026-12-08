@@ -25,7 +25,6 @@ CUSTOMERS_COUNT = 100
 CHANNELS_COUNT = 4
 CAMPAIGNS_COUNT = 10
 ORDERS_COUNT = 600
-ORDER_ITEMS_COUNT = 2000
 
 REGIONS = ["North", "South", "East", "West", "Central"]
 SEGMENTS = ["new", "regular", "vip"]
@@ -89,19 +88,31 @@ def gen_campaigns() -> list[tuple]:
     return rows
 
 
-def gen_orders(campaigns: list[tuple]) -> list[tuple]:
+def gen_orders(campaigns: list[tuple], customers: list[tuple]) -> list[tuple]:
     campaign_periods = {
         c[0]: (date.fromisoformat(c[3]), date.fromisoformat(c[4]))
         for c in campaigns
     }
+    signup_dates = {
+        c[0]: date.fromisoformat(c[2])
+        for c in customers
+    }
     rows = []
     for order_id in range(1, ORDERS_COUNT + 1):
-        campaign_id = random.randint(1, CAMPAIGNS_COUNT)
-        start_dt, end_dt = campaign_periods[campaign_id]
+        customer_id = random.randint(1, CUSTOMERS_COUNT)
+        signup_dt = signup_dates[customer_id]
+        # заказ не может быть оформлен раньше регистрации клиента
+        eligible = [
+            (cid, start, end)
+            for cid, (start, end) in campaign_periods.items()
+            if end >= signup_dt
+        ]
+        campaign_id, start_dt, end_dt = random.choice(eligible)
+        order_dt = random_date(max(start_dt, signup_dt), end_dt)
         rows.append((
             order_id,
-            random_date(start_dt, end_dt).isoformat(),
-            random.randint(1, CUSTOMERS_COUNT),
+            order_dt.isoformat(),
+            customer_id,
             campaign_id,
             None,  # order_amount заполним после генерации позиций
             random.choices(ORDER_STATUSES, weights=[80, 12, 8])[0],
@@ -110,31 +121,36 @@ def gen_orders(campaigns: list[tuple]) -> list[tuple]:
 
 
 def gen_order_items(orders: list[tuple]) -> tuple[list[tuple], dict[int, float]]:
+    # у каждого заказа есть хотя бы одна позиция
     rows = []
     order_amounts: dict[int, float] = {}
-    for order_item_id in range(1, ORDER_ITEMS_COUNT + 1):
-        order_id = random.randint(1, ORDERS_COUNT)
-        quantity = random.randint(1, 5)
-        price = round(random.uniform(5, 500), 2)
-        rows.append((
-            order_item_id,
-            order_id,
-            random.randint(1, len(PRODUCTS)),
-            random.choice(PRODUCTS),
-            quantity,
-            price,
-        ))
-        order_amounts[order_id] = round(
-            order_amounts.get(order_id, 0) + quantity * price, 2
-        )
+    order_item_id = 1
+    for order in orders:
+        order_id = order[0]
+        for _ in range(random.randint(1, 5)):
+            quantity = random.randint(1, 5)
+            price = round(random.uniform(5, 500), 2)
+            rows.append((
+                order_item_id,
+                order_id,
+                random.randint(1, len(PRODUCTS)),
+                random.choice(PRODUCTS),
+                quantity,
+                price,
+            ))
+            order_item_id += 1
+            order_amounts[order_id] = round(
+                order_amounts.get(order_id, 0) + quantity * price, 2
+            )
     return rows, order_amounts
 
 
 def main() -> None:
+    customers = gen_customers()
     write_csv(
         "customers.csv",
         ["customer_id", "customer_name", "signup_dt", "region", "customer_segment"],
-        gen_customers(),
+        customers,
     )
     write_csv(
         "channels.csv",
@@ -149,10 +165,10 @@ def main() -> None:
         campaigns,
     )
 
-    orders = gen_orders(campaigns)
+    orders = gen_orders(campaigns, customers)
     order_items, order_amounts = gen_order_items(orders)
     orders = [
-        (*o[:4], order_amounts.get(o[0], round(random.uniform(50, 1000), 2)), o[5])
+        (*o[:4], order_amounts[o[0]], o[5])
         for o in orders
     ]
     write_csv(

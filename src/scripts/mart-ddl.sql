@@ -1,4 +1,4 @@
-CREATE TABLE cdm.dm_sales_performance (
+CREATE TABLE IF NOT EXISTS cdm.dm_sales_performance (
     report_dt DATE DEFAULT NOW(),
     campaign_id BIGINT REFERENCES dds.d_campaigns,
     campaign_name VARCHAR(64),
@@ -14,5 +14,9 @@ CREATE TABLE cdm.dm_sales_performance (
     revenue NUMERIC(16, 2) NOT NULL,
     roi DOUBLE PRECISION NOT NULL
 )
-
 DISTRIBUTED BY (campaign_id)
+PARTITION BY RANGE (report_dt)(
+    START (DATE '2025-01-01') INCLUSIVE
+    END (DATE '2128-01-01') EXCLUSIVE
+    EVERY (INTERVAL '1 year')
+);

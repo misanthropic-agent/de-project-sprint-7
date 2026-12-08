@@ -52,5 +52,5 @@ CREATE TABLE IF NOT EXISTS stg.order_items (
     quantity BIGINT,
     price NUMERIC(16,2)
 )
-DISTRIBUTED BY (order_item_id)
+DISTRIBUTED BY (order_id)
 ;

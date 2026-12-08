@@ -5,7 +5,7 @@ SELECT
     (SUM(revenue) - SUM(spend)) / NULLIF(SUM(spend), 0) AS roi
 FROM cdm.dm_sales_performance
 GROUP BY campaign_id, campaign_name
-ORDER BY avg_roi DESC;
+ORDER BY roi DESC;
 
 
 CREATE OR REPLACE VIEW spend_vs_budget AS
